@@ -8,8 +8,9 @@ export const runtime = "nodejs";
 // 卸先会社更新 (PATCH)
 export async function PATCH(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  context: { params: Promise<{ id: string }> }
 ) {
+  const params = await context.params;
   try {
     const authToken = await getToken({ req: request });
     if (!authToken || !authToken.is_admin) {
@@ -60,8 +61,9 @@ export async function PATCH(
 // 卸先会社削除 (DELETE)
 export async function DELETE(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  context: { params: Promise<{ id: string }> }
 ) {
+  const params = await context.params;
   try {
     const authToken = await getToken({ req: request });
     if (!authToken || !authToken.is_admin) {
