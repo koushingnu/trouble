@@ -16,7 +16,11 @@ const CLOUD_SQL_INSTANCE = process.env.CLOUD_SQL_INSTANCE;
 const GCP_SA_KEY_BASE64 = process.env.GCP_SA_KEY_BASE64;
 const useConnector = Boolean(CLOUD_SQL_INSTANCE && GCP_SA_KEY_BASE64);
 
-const SOCKET_PATH = "/tmp/cloudsql-mysql.sock";
+// プロセスごとに別のソケットファイルを使う（同じパスを複数のプロセスで使うと、
+// 後から起動した側が前のソケットを消してしまい、前のプロセスの接続が失敗するため）
+const SOCKET_PATH = `/tmp/cloudsql-mysql-${process.pid}-${Math.random()
+  .toString(36)
+  .slice(2, 10)}.sock`;
 
 // Connector経由のときは、DATABASE_URL の認証情報のまま接続先だけローカルのソケットに差し替える
 function buildDatasourceUrl(): string | undefined {
@@ -64,6 +68,15 @@ function ensureProxy(): Promise<void> {
         instanceConnectionName: CLOUD_SQL_INSTANCE as string,
         ipType: IpAddressTypes.PUBLIC,
         listenOptions: { path: SOCKET_PATH },
+      });
+
+      // プロセス終了時に自分のソケットファイルを片付ける
+      process.once("exit", () => {
+        try {
+          fs.unlinkSync(SOCKET_PATH);
+        } catch {
+          // すでに無ければ何もしない
+        }
       });
       console.log("[DB] Cloud SQL Connector 経由で接続します");
     })().catch((error) => {

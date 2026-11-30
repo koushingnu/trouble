@@ -26,7 +26,6 @@ export async function GET(
 
     const chatRoom = await prisma.chatRoom.findUnique({
       where: { id: chatRoomId },
-      include: { user: true },
     });
 
     if (!chatRoom) {
@@ -95,7 +94,6 @@ export async function PATCH(
     // チャットルームの所有者確認
     const chatRoom = await prisma.chatRoom.findUnique({
       where: { id: chatRoomId },
-      include: { user: true },
     });
 
     if (!chatRoom) {
