@@ -92,12 +92,29 @@ function createPrismaClient() {
   if (!useConnector) return base;
 
   // すべてのクエリの前にトンネルの準備完了を待つ
-  return base.$extends({
+  const extended = base.$extends({
     query: {
       async $allOperations({ args, query }) {
         await ensureProxy();
         return query(args);
       },
+    },
+  });
+
+  // $transaction / $connect はクエリ拡張を通らず先にDBへ接続しにいくため、
+  // 起動直後の最初の操作がトランザクションだと失敗する。ここでも準備完了を待つ
+  return new Proxy(extended, {
+    get(target, prop, receiver) {
+      if (prop === "$transaction" || prop === "$connect") {
+        const original = Reflect.get(target, prop, receiver) as (
+          ...args: unknown[]
+        ) => Promise<unknown>;
+        return async (...args: unknown[]) => {
+          await ensureProxy();
+          return original.apply(target, args);
+        };
+      }
+      return Reflect.get(target, prop, receiver);
     },
   }) as unknown as PrismaClient;
 }
