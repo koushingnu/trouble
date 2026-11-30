@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { PASSWORD_MIN_LENGTH, PASSWORD_MIN_LENGTH_MESSAGE } from "@/lib/passwordPolicy";
 import { getToken } from "next-auth/jwt";
 import { NextRequest } from "next/server";
 import { compare, hash } from "bcryptjs";
@@ -16,6 +17,13 @@ export async function PUT(request: NextRequest) {
     if (!currentPassword || !newPassword) {
       return NextResponse.json(
         { error: "現在のパスワードと新しいパスワードは必須です" },
+        { status: 400 }
+      );
+    }
+
+    if (typeof newPassword !== "string" || newPassword.length < PASSWORD_MIN_LENGTH) {
+      return NextResponse.json(
+        { error: PASSWORD_MIN_LENGTH_MESSAGE },
         { status: 400 }
       );
     }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { PASSWORD_MIN_LENGTH, PASSWORD_MIN_LENGTH_MESSAGE } from "@/lib/passwordPolicy";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
@@ -29,8 +30,8 @@ export default function ResetPassword() {
       return;
     }
 
-    if (newPassword.length < 5) {
-      setError("パスワードは5文字以上で設定してください");
+    if (newPassword.length < PASSWORD_MIN_LENGTH) {
+      setError(PASSWORD_MIN_LENGTH_MESSAGE);
       setLoading(false);
       return;
     }
@@ -174,7 +175,7 @@ export default function ResetPassword() {
                     value={newPassword}
                     onChange={(e) => setNewPassword(e.target.value)}
                     className="w-full pl-12 pr-4 py-3 rounded-full border-2 border-gray-300 focus:outline-none focus:border-[#1888CF] bg-[#FDFDFD] text-gray-800 placeholder-gray-400"
-                    placeholder="新しいパスワード"
+                    placeholder={`新しいパスワード（${PASSWORD_MIN_LENGTH}文字以上）`}
                     required
                     disabled={loading}
                   />

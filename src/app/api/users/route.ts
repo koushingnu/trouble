@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { PASSWORD_MIN_LENGTH, PASSWORD_MIN_LENGTH_MESSAGE } from "@/lib/passwordPolicy";
 import { getToken } from "next-auth/jwt";
 import prisma from "@/lib/prisma";
 import { hash } from "bcryptjs";
@@ -91,9 +92,9 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    if (password.length < 5) {
+    if (typeof password !== "string" || password.length < PASSWORD_MIN_LENGTH) {
       return NextResponse.json(
-        { error: "パスワードは5文字以上で設定してください" },
+        { error: PASSWORD_MIN_LENGTH_MESSAGE },
         { status: 400 }
       );
     }
